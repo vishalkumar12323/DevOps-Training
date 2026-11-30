@@ -1,8 +1,9 @@
 # Kubernetes ServiceAccounts
 ### A `ServiceAccount` is an identity provided by Kubernetes for processes running inside Pods.
+
 Think about a backend application running inside a Kubernetes Pod.
 
-Suppose your application needs to:
+Suppose backend application needs to:
 - Retrieve information about other Pods.
 - Read ConfigMaps.
 - Watch Kubernetes resources.
@@ -36,6 +37,7 @@ The Directory contains:
 token       Authentication Token
 ca.cert     Certificate used to verify API Server
 namespace   Pod's namespace
+
 Older Kubernetes versions commonly created permanent Secret-based tokens automatically for ServiceAccounts.
 
 Modern Kubernetes uses `projected, short-lived, automatically rotating ServiceAccount tokens` by default.
