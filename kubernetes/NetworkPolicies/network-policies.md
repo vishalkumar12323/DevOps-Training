@@ -39,3 +39,11 @@ By default in typical kubernetes cluster Pods can communicate with other Pods ac
         matchLabels:
             environment: production
     ```
+---
+
+## How NetworkPolicies Work
+- NetworkPolicies are namespace-scoped resources.
+- A NetworkPolicy can control ingress, egress, or both.
+- Multiple NetworkPolicies selecting the same Pod have additive allow rules.
+- If a Pod is isolated for ingress or egress, only traffic explicitly allowed by the applicable policies is     permitted in that direction.
+- NetworkPolicies require a compatible network plugin (CNI) that implements NetworkPolicy enforcement.
