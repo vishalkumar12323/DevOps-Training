@@ -14,15 +14,15 @@ kubectl get ns
 - Database Pod
 
 ```bash
-kubectl run frontend --image=nginx --label="app=frontend" -n np-demo
+kubectl run frontend --image=nginx --labels="app=frontend" -n np-demo
 ```
 
 ```bash
-kubectl run backend --image=nginx --label="app=backend" -n np-demo
+kubectl run backend --image=nginx --labels="app=backend" -n np-demo
 ```
 
 ```bash
-kubectl run database --image=nginx --label="app=database" -n np-demo
+kubectl run database --image=nginx --labels="app=database" -n np-demo
 ```
 
 ## Check all Pods
