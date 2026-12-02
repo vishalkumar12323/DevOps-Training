@@ -18,14 +18,14 @@ minikube -p network-policy status
 kubectl config get-contexts
 ```
 
-## Create a namespace
+### Create a namespace
 ```bash
 kubectl create ns np-demo --context=network-policy
 # verify
 kubectl get ns --context=network-policy
 ```
 
-## Create three Pods
+### Create three Pods
 - Frontend Pod
 - Backend Pod
 - Database Pod
@@ -42,7 +42,9 @@ kubectl run backend --image=nginx --labels="app=backend" -n np-demo --context=ne
 kubectl run database --image=nginx --labels="app=database" -n np-demo --context=network-policy
 ```
 
-## Check all Pods
+### Check all Pods
 ```bash
 kubectl get pods -n np-demo --context=network-policy
 ```
+
+## Allow specific Pod-to-Pod communication
