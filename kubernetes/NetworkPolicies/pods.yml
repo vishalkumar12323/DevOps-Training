@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  namespace: np-demo
+  labels:
+    app: frontend
+spec:
+  containers:
+  - name: frontend-nginx
+    image: nginx:latest
+    ports:
+      - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend
+  namespace: np-demo
+  labels:
+    app: backend
+spec:
+  containers:
+  - name: backend-nginx
+    image: nginx:latest
+    ports:
+      - containerPort: 80
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: database
+  namespace: np-demo
+  labels:
+    app: database
+spec:
+  containers:
+  - name: database-nginx
+    image: nginx:latest
+    ports:
+      - containerPort: 80
