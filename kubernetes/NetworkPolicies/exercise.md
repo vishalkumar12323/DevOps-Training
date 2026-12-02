@@ -96,3 +96,46 @@ spec:
         - protocol: TCP
           port: 80
 ```
+
+### Apply and Test
+```bash
+kubectl --context=network-policy apply -f allow-frontend-to-backend.yaml
+kubectl --context=network-policy apply -f allow-backend-to-database.yaml
+```
+### Verify policies
+```bash
+kubectl --context=network-policy get networkpolicies -n np-demo
+```
+
+- ### Frontend Test Client
+  ```bash
+  kubectl --context=network-policy run test-frontend \
+    --rm -i \
+    --restart=Never \
+    --image=curlimages/curl \
+    --labels="app=frontend" \
+    -n np-demo \
+    -- curl -m 5 -I http://backend
+  ```
+
+- ### Backend Test Client
+  ```bash
+  kubectl --context=network-policy run test-backend \
+    --rm -i \
+    --restart=Never \
+    --image=curlimages/curl \
+    --labels="app=backend" \
+    -n np-demo \
+    -- curl -m 5 -I http://database
+  ```
+
+- ### Frontend to Database
+  ```bash
+  kubectl --context=network-policy run test-frontend-db \
+    --rm -i \
+    --restart=Never \
+    --image=curlimages/curl \
+    --labels="app=frontend" \
+    -n np-demo \
+    -- curl -m 5 -I http://database
+  ```
