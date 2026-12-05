@@ -79,3 +79,53 @@ kubectl --context=network-policy expose pod backend \
 ```bash
 kubectl --context=network-policy get pods,svc -n backend-team
 ```
+---
+
+### Apply Default Deny Ingress
+```bash
+touch backend-default-deny.yml
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-default-deny
+  namespace: backend-team
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+
+# Apply
+kubectl --context=network-policy apply -f backend-default-deny.yaml
+```
+
+### Allow traffic from frontend team
+```bash
+touch allow-frontend-namespace.yaml
+
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-namespace
+  namespace: backend-team
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              team: frontend
+      ports:
+        - protocol: TCP
+          port: 80
+
+# Apply
+kubectl --context=network-policy apply -f allow-frontend-namespace.yaml
+```
