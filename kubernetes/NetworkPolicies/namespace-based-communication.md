@@ -129,3 +129,32 @@ spec:
 # Apply
 kubectl --context=network-policy apply -f allow-frontend-namespace.yaml
 ```
+---
+
+## Test the policies
+### Test A: frontend namespace - backend
+```bash
+kubectl --context=network-policy run test-frontend \
+  --rm -i \
+  --restart=Never \
+  --image=curlimages/curl \
+  -n frontend-team \
+  -- curl -m 5 -I http://backend.backend-team.svc.cluster.local
+```
+
+### Test B: Unauthorized namespace → Backend
+```bash
+kubectl --context=network-policy run test-untrusted \
+  --rm -i \
+  --restart=Never \
+  --image=curlimages/curl \
+  -n untrusted-team \
+  -- curl -m 5 -I http://backend.backend-team.svc.cluster.local
+```
+
+### Test C: Inspect the NetworkPolicies
+```bash
+kubectl --context=network-policy get networkpolicies -n backend-team
+
+kubectl --context=network-policy describe networkpolicy allow-frontend-namespace -n backend-team
+```
