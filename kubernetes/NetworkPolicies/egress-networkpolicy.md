@@ -73,3 +73,78 @@ kubectl apply -f egress-pods.yaml
 
 kubectl get pods -n egress-lab -o wide
 ```
+
+## Backend Service
+```bash
+touch backend-service.yaml
+
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: egress-lab
+spec:
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+```
+
+## Apply and Verify
+```bash
+kubectl apply -f backend-service.yaml
+
+kubectl get svc -n egress-lab
+```
+
+## Test 1 - Client to Backend
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 http://backend-service
+```
+
+## Test 2 — Client to external internet
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 https://google.com
+```
+---
+## Apply Default-Deny Egress Policy
+```bash
+touch default-deny-egress.yaml
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: egress-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: client
+
+  policyTypes:
+    - Egress
+```
+
+## Apply and Verify
+```bash
+kubectl apply -f default-deny-egress.yaml
+
+kubectl get networkpolicy -n egress-lab
+```
+---
+## Test - Client to Backend
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 http://backend-service
+```
+
+## Test — Client to external internet
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 https://google.com
+```
