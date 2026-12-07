@@ -7,7 +7,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: client
+      app: client
   
   policyTypes:
     - Egress

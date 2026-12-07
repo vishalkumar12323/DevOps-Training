@@ -4,7 +4,7 @@ metadata:
   name: client
   namespace: egress-lab
   labels:
-    app.kubernetes.io/name: client
+    app: client
 spec:
   containers:
   - name: client
@@ -17,7 +17,7 @@ metadata:
   name: backend
   namespace: egress-lab
   labels:
-    app.kubernetes.io/name: backend
+    app: backend
 spec:
   containers:
   - name: backend
