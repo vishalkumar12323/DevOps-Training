@@ -105,12 +105,15 @@ kubectl get svc -n egress-lab
 kubectl exec -n egress-lab client -- \
 wget -qO- --timeout=5 http://backend-service
 ```
+`Allowed`
 
 ## Test 2 — Client to external internet
 ```bash
 kubectl exec -n egress-lab client -- \
 wget -qO- --timeout=5 https://google.com
 ```
+`Allowed`
+
 ---
 ## Apply Default-Deny Egress Policy
 ```bash
@@ -142,9 +145,58 @@ kubectl get networkpolicy -n egress-lab
 kubectl exec -n egress-lab client -- \
 wget -qO- --timeout=5 http://backend-service
 ```
+`Blocked`
 
 ## Test — Client to external internet
 ```bash
 kubectl exec -n egress-lab client -- \
 wget -qO- --timeout=5 https://google.com
 ```
+`Blocked`
+
+### Because policy selects the Client Pod and doesn't define any allowed egress destinations.
+---
+
+## Allow Egress to the Backend Pod
+```bash
+touch allow-backend-egress.yml
+
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-egress
+  namespace: egress-lab
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: client
+
+  policyTypes:
+    - Egress
+
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: client
+      ports:
+        - protocol: TCP
+          port: 80
+
+# Apply 
+kubectl apply -f allow-backend-egress.yaml
+``
+
+## Test again
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 http://backend-service
+```
+`Allowed`
+
+```bash
+kubectl exec -n egress-lab client -- \
+wget -qO- --timeout=5 http://example.com
+```
+`Blocked`
