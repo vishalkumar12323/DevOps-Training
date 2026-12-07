@@ -200,3 +200,46 @@ kubectl exec -n egress-lab client -- \
 wget -qO- --timeout=5 http://example.com
 ```
 `Blocked`
+
+---
+## Allow DNS egress
+```bash
+touch allow-dns-egress.yml
+
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: egress-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: client
+
+  policyTypes:
+    - Egress
+
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+# Apply
+kubectl apply -f allow-dns-egress.yaml
+```
+
+## Test DNS
+```bash
+kubectl exec -n egress-lab client -- \
+nslookup backend-service.egress-lab.svc.cluster.local
+```
